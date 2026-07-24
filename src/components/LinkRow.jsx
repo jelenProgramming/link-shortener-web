@@ -1,14 +1,15 @@
 import { useState } from 'react'
+import { Copy, Check, Trash2 } from 'lucide-react'
 
-function timeAgo(iso, t) {
+function timeAgo(iso, t, lang) {
   const d = (Date.now() - new Date(iso)) / 1000
   if (d < 60) return t.justNow
-  if (d < 3600) return t.minAgo === 'm ago' ? `${Math.floor(d / 60)}m ago` : `vor ${Math.floor(d / 60)}${t.minAgo}`
-  if (d < 86400) return t.hourAgo === 'h ago' ? `${Math.floor(d / 3600)}h ago` : `vor ${Math.floor(d / 3600)}${t.hourAgo}`
-  return t.dayAgo === 'd ago' ? `${Math.floor(d / 86400)}d ago` : `vor ${Math.floor(d / 86400)}${t.dayAgo}`
+  if (d < 3600) return lang === 'en' ? `${Math.floor(d / 60)}m ago` : `vor ${Math.floor(d / 60)}${t.minAgo}`
+  if (d < 86400) return lang === 'en' ? `${Math.floor(d / 3600)}h ago` : `vor ${Math.floor(d / 3600)}${t.hourAgo}`
+  return lang === 'en' ? `${Math.floor(d / 86400)}d ago` : `vor ${Math.floor(d / 86400)}${t.dayAgo}`
 }
 
-export default function LinkRow({ link, active, onSelect, onDelete, t }) {
+export default function LinkRow({ link, active, onSelect, onDelete, t, lang }) {
   const [copied, setCopied] = useState(false)
 
   function copy(e) {
@@ -25,6 +26,7 @@ export default function LinkRow({ link, active, onSelect, onDelete, t }) {
         <div className="row__short">
           <span className="row__slug">/{link.slug}</span>
           <button className={`row__copy ${copied ? 'row__copy--done' : ''}`} onClick={copy}>
+            {copied ? <Check className="row-ico" aria-hidden="true" /> : <Copy className="row-ico" aria-hidden="true" />}
             {copied ? t.copied : t.copy}
           </button>
         </div>
@@ -35,7 +37,7 @@ export default function LinkRow({ link, active, onSelect, onDelete, t }) {
           <span className="row__clicksnum">{link.clicks}</span>
           <span className="row__clickslbl">{t.clicks}</span>
         </div>
-        <div className="row__time">{timeAgo(link.created_at, t)}</div>
+        <div className="row__time">{timeAgo(link.created_at, t, lang)}</div>
         <button
           className="row__del"
           onClick={(e) => {
@@ -44,7 +46,7 @@ export default function LinkRow({ link, active, onSelect, onDelete, t }) {
           }}
           title={t.deleteTitle}
         >
-          ×
+          <Trash2 className="row-ico" aria-hidden="true" />
         </button>
       </div>
     </div>
