@@ -20,21 +20,15 @@ function ClicksChart({ data, t }) {
     <div className="chartwrap">
       <ResponsiveContainer width="100%" height={180}>
         <AreaChart data={rows} margin={{ top: 6, right: 6, bottom: 0, left: -18 }}>
-          <defs>
-            <linearGradient id="clicksFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#34d399" stopOpacity={0.45} />
-              <stop offset="100%" stopColor="#34d399" stopOpacity={0.02} />
-            </linearGradient>
-          </defs>
           <CartesianGrid stroke="#26304a" strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey="label" stroke="#6b7896" fontSize={12} tickLine={false} axisLine={false} />
           <YAxis stroke="#6b7896" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} width={34} />
           <Tooltip
             cursor={{ stroke: '#3b4666' }}
-            contentStyle={{ background: '#131c2e', border: '1px solid #26304a', borderRadius: 10, color: '#e8edf7', fontSize: 12 }}
+            contentStyle={{ background: '#131c2e', border: '1px solid #26304a', borderRadius: 0, color: '#e8edf7', fontSize: 12 }}
             labelStyle={{ color: '#9aa6c0' }}
           />
-          <Area type="monotone" dataKey="count" stroke="#34d399" strokeWidth={2} fill="url(#clicksFill)" />
+          <Area type="linear" dataKey="count" stroke="#34d399" strokeWidth={2} fill="#34d399" fillOpacity={0.12} />
         </AreaChart>
       </ResponsiveContainer>
     </div>

@@ -133,9 +133,7 @@ function loadLang() {
 export default function App() {
   const [lang, setLang] = useState(loadLang)
   const [user, setUser] = useState(null)
-  // only 'booting' if there is a token worth validating; no token means we
-  // already know the answer and can render the login screen immediately
-  const [booting, setBooting] = useState(() => Boolean(token.get()))
+  const [booting, setBooting] = useState(true)
   const [links, setLinks] = useState([])
   const [selected, setSelected] = useState(null)
   const [stats, setStats] = useState(null)
@@ -150,13 +148,8 @@ export default function App() {
     try {
       window.localStorage.setItem('linkshort:lang', next)
     } catch {
-      // private mode: just don't persist
+      /* storage unavailable */
     }
-  }
-
-  function handleAuthed(u) {
-    setUser(u)
-    refresh()
   }
 
   async function refresh() {
@@ -169,14 +162,20 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (!token.get()) return
+    if (!token.get()) {
+      setBooting(false)
+      return
+    }
     me()
-      .then(handleAuthed)
+      .then(setUser)
       .catch(() => token.clear())
       .finally(() => setBooting(false))
-    // runs once on mount: validate whatever token we booted with
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    if (user) refresh()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user])
 
   async function handleLogout() {
     try {
@@ -253,7 +252,7 @@ export default function App() {
     return (
       <div className="app app--auth">
         <div className="mastheadTop mastheadTop--auth">{langToggle}</div>
-        <Auth onAuthed={handleAuthed} t={t} />
+        <Auth onAuthed={setUser} t={t} />
       </div>
     )
   }
@@ -263,8 +262,7 @@ export default function App() {
       <header className="masthead">
         <div className="mastheadTop">
           <div className="brand">
-            <span className="brand__mark">-&gt;</span>
-            <span className="brand__name">Linkshort</span>
+            <span className="brand__name">Shortify</span>
           </div>
           <div className="masthead__actions">
             {langToggle}

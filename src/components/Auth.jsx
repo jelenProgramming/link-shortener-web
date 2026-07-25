@@ -29,9 +29,7 @@ export default function Auth({ onAuthed, t }) {
   return (
     <div className="auth">
       <div className="auth__card">
-        <div className="auth__brand">
-          <span className="brand__mark">-&gt;</span> Linkshort
-        </div>
+        <div className="auth__brand">Shortify</div>
         <p className="auth__tag">{t.authTag}</p>
         <div className="auth__switch">
           <button
