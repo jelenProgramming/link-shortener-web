@@ -143,6 +143,7 @@ export default function App() {
   const [statsLoading, setStatsLoading] = useState(false)
   const [error, setError] = useState('')
   const latestSlug = useRef(null) //clicking fast, an older stats reply can land after a newer one
+  const latestRefresh = useRef(0) //same for the list, two quick deletes fire two refreshes
 
   const t = STRINGS[lang]
 
@@ -161,18 +162,22 @@ export default function App() {
 
   function refresh() {
     //promise chain, not await: setState only runs in callbacks, so the effect below is lint-clean
+    const call = ++latestRefresh.current
     return listLinks()
       .then((list) => {
+        if (call !== latestRefresh.current) return
         setLinks(list)
         setError('')
       })
       .catch((err) => {
+        if (call !== latestRefresh.current) return
         if (!token.get()) return clear_session() //token expired, api.js dropped it on the 401
         setError(`${t.apiError} (${err.message})`)
       })
   }
 
   function clear_session() {
+    latestRefresh.current++ //a list reply still in flight belongs to the old session
     setUser(null)
     setLinks([])
     setSelected(null)
