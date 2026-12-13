@@ -1,13 +1,6 @@
 import { useState } from 'react'
 import { Copy, Check, Trash2 } from 'lucide-react'
-
-function timeAgo(iso, t, lang) {
-  const d = (Date.now() - new Date(iso)) / 1000
-  if (d < 60) return t.justNow
-  if (d < 3600) return lang === 'en' ? `${Math.floor(d / 60)}m ago` : `vor ${Math.floor(d / 60)}${t.minAgo}`
-  if (d < 86400) return lang === 'en' ? `${Math.floor(d / 3600)}h ago` : `vor ${Math.floor(d / 3600)}${t.hourAgo}`
-  return lang === 'en' ? `${Math.floor(d / 86400)}d ago` : `vor ${Math.floor(d / 86400)}${t.dayAgo}`
-}
+import { timeAgo } from '../timeAgo'
 
 export default function LinkRow({ link, active, onSelect, onDelete, t, lang }) {
   const [copied, setCopied] = useState(false)
