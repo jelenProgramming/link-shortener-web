@@ -161,7 +161,17 @@ export default function App() {
         setLinks(list)
         setError('')
       })
-      .catch((err) => setError(`${t.apiError} (${err.message})`))
+      .catch((err) => {
+        if (!token.get()) return clear_session() //token expired, api.js dropped it on the 401
+        setError(`${t.apiError} (${err.message})`)
+      })
+  }
+
+  function clear_session() {
+    setUser(null)
+    setLinks([])
+    setSelected(null)
+    setStats(null)
   }
 
   useEffect(() => {
@@ -184,10 +194,7 @@ export default function App() {
       /* ignore, we're clearing the token either way */
     }
     token.clear()
-    setUser(null)
-    setLinks([])
-    setSelected(null)
-    setStats(null)
+    clear_session()
   }
 
   async function handleCreate(url, slug) {
