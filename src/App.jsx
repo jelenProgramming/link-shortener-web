@@ -239,27 +239,16 @@ export default function App() {
 
   const langToggle = (
     <div className="langToggle" role="group" aria-label="Language">
-      <button
-        type="button"
-        className={lang === 'en' ? 'langToggle__btn langToggle__btn--on' : 'langToggle__btn'}
-        onClick={() => switchLang('en')}
-      >
-        EN
-      </button>
-      <button
-        type="button"
-        className={lang === 'de' ? 'langToggle__btn langToggle__btn--on' : 'langToggle__btn'}
-        onClick={() => switchLang('de')}
-      >
-        DE
-      </button>
-      <button
-        type="button"
-        className={lang === 'sl' ? 'langToggle__btn langToggle__btn--on' : 'langToggle__btn'}
-        onClick={() => switchLang('sl')}
-      >
-        SL
-      </button>
+      {Object.keys(STRINGS).map((code) => (
+        <button
+          key={code}
+          type="button"
+          className={lang === code ? 'langToggle__btn langToggle__btn--on' : 'langToggle__btn'}
+          onClick={() => switchLang(code)}
+        >
+          {code.toUpperCase()}
+        </button>
+      ))}
     </div>
   )
 
