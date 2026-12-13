@@ -168,7 +168,7 @@ export default function App() {
     if (!token.get()) return
     me()
       .then(setUser)
-      .catch(() => token.clear())
+      .catch(() => {}) //api.js already drops the token on 401, a cold or down api shouldn't log you out
       .finally(() => setBooting(false))
   }, [])
 
