@@ -1,21 +1,10 @@
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 import { BarChart3, Globe, Clock3, MousePointerClick } from 'lucide-react'
-
-// Bucket daily counts into weekly totals so the x-axis shows ~4-5 labels
-// instead of one per day.
-function toWeeklyBuckets(data) {
-  const buckets = []
-  for (let i = 0; i < data.length; i += 7) {
-    const week = data.slice(i, i + 7)
-    const count = week.reduce((sum, d) => sum + d.count, 0)
-    buckets.push({ label: week[0].day.slice(5), count })
-  }
-  return buckets
-}
+import { fill_missing_days } from '../chartDays'
 
 function ClicksChart({ data, t }) {
   if (!data.length) return <p className="stats__empty">{t.noClicks30}</p>
-  const rows = toWeeklyBuckets(data)
+  const rows = fill_missing_days(data)
   return (
     <div className="chartwrap">
       <ResponsiveContainer width="100%" height={180}>
