@@ -24,7 +24,7 @@ function ClicksChart({ data, t }) {
   )
 }
 
-export default function Stats({ data, loading, t }) {
+export default function Stats({ data, loading, t, lang }) {
   if (loading) return <div className="stats stats--loading">{t.loadingStats}</div>
   if (!data) return null
 
@@ -68,7 +68,7 @@ export default function Stats({ data, loading, t }) {
               {stats.recent.map((r, i) => (
                 <li key={i}>
                   <span className="reflist__name">{r.referer}</span>
-                  <span className="reflist__count">{new Date(r.at).toLocaleString()}</span>
+                  <span className="reflist__count">{new Date(r.at).toLocaleString(lang)}</span>
                 </li>
               ))}
             </ul>

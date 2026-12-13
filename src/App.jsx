@@ -318,7 +318,7 @@ export default function App() {
 
         <section className="panel">
           {selected ? (
-            <Stats data={stats} loading={statsLoading} t={t} />
+            <Stats data={stats} loading={statsLoading} t={t} lang={lang} />
           ) : (
             <div className="panel__empty">{t.pickLink}</div>
           )}
