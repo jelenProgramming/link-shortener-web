@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { listLinks, createLink, linkStats, deleteLink, logout as apiLogout, me, token } from './api'
 import Auth from './components/Auth'
 import CreateForm from './components/CreateForm'
@@ -141,6 +141,7 @@ export default function App() {
   const [stats, setStats] = useState(null)
   const [statsLoading, setStatsLoading] = useState(false)
   const [error, setError] = useState('')
+  const latestSlug = useRef(null) //clicking fast, an older stats reply can land after a newer one
 
   const t = STRINGS[lang]
 
@@ -204,16 +205,19 @@ export default function App() {
   }
 
   async function selectLink(slug) {
+    let linkStatsReply = null
+    latestSlug.current = slug
     setSelected(slug)
     setStatsLoading(true)
     setStats(null)
     try {
-      setStats(await linkStats(slug))
+      linkStatsReply = await linkStats(slug)
     } catch {
-      setStats(null)
-    } finally {
-      setStatsLoading(false)
+      /* panel stays empty */
     }
+    if (latestSlug.current !== slug) return
+    setStats(linkStatsReply)
+    setStatsLoading(false)
   }
 
   async function handleDelete(slug) {
