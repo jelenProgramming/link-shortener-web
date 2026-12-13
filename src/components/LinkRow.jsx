@@ -1,32 +1,54 @@
 import { useState } from 'react'
 import { Copy, Check, Trash2 } from 'lucide-react'
 
-function timeAgo(iso, t, lang) {
-  const d = (Date.now() - new Date(iso)) / 1000
-  if (d < 60) return t.justNow
-  if (d < 3600) return lang === 'en' ? `${Math.floor(d / 60)}m ago` : `vor ${Math.floor(d / 60)}${t.minAgo}`
-  if (d < 86400) return lang === 'en' ? `${Math.floor(d / 3600)}h ago` : `vor ${Math.floor(d / 3600)}${t.hourAgo}`
-  return lang === 'en' ? `${Math.floor(d / 86400)}d ago` : `vor ${Math.floor(d / 86400)}${t.dayAgo}`
+function timeAgo(iso, t) {
+  const seconds = (Date.now() - new Date(iso).getTime()) / 1000
+  let amount
+  let unit
+  if (seconds < 60) return t.justNow
+  if (seconds < 3600) {
+    amount = Math.floor(seconds / 60)
+    unit = t.minUnit
+  } else if (seconds < 86400) {
+    amount = Math.floor(seconds / 3600)
+    unit = t.hourUnit
+  } else {
+    amount = Math.floor(seconds / 86400)
+    unit = t.dayUnit
+  }
+  return t.agoBefore + amount + unit + t.agoAfter
 }
 
-export default function LinkRow({ link, active, onSelect, onDelete, t, lang }) {
+export default function LinkRow({ link, active, onSelect, onDelete, t }) {
   const [copied, setCopied] = useState(false)
 
   function copy(e) {
-    e.stopPropagation()
-    navigator.clipboard?.writeText(link.short_url).then(() => {
+    e.stopPropagation() //the whole row is clickable, a copy shouldn't also open the stats
+    if (!navigator.clipboard) return //clipboard api only exists on https and localhost
+    navigator.clipboard.writeText(link.short_url).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 1400)
     })
   }
 
+  function remove(e) {
+    e.stopPropagation()
+    onDelete(link.slug)
+  }
+
+  let rowClass = 'row'
+  if (active) rowClass += ' row--active'
+  let copyClass = 'row__copy'
+  if (copied) copyClass += ' row__copy--done'
+
   return (
-    <div className={`row ${active ? 'row--active' : ''}`} onClick={() => onSelect(link.slug)}>
+    <div className={rowClass} onClick={() => onSelect(link.slug)}>
       <div className="row__main">
         <div className="row__short">
           <span className="row__slug">/{link.slug}</span>
-          <button className={`row__copy ${copied ? 'row__copy--done' : ''}`} onClick={copy}>
-            {copied ? <Check className="row-ico" aria-hidden="true" /> : <Copy className="row-ico" aria-hidden="true" />}
+          <button className={copyClass} onClick={copy}>
+            {copied && <Check className="row-ico" aria-hidden="true" />}
+            {!copied && <Copy className="row-ico" aria-hidden="true" />}
             {copied ? t.copied : t.copy}
           </button>
         </div>
@@ -37,15 +59,8 @@ export default function LinkRow({ link, active, onSelect, onDelete, t, lang }) {
           <span className="row__clicksnum">{link.clicks}</span>
           <span className="row__clickslbl">{t.clicks}</span>
         </div>
-        <div className="row__time">{timeAgo(link.created_at, t, lang)}</div>
-        <button
-          className="row__del"
-          onClick={(e) => {
-            e.stopPropagation()
-            onDelete(link.slug)
-          }}
-          title={t.deleteTitle}
-        >
+        <div className="row__time">{timeAgo(link.created_at, t)}</div>
+        <button className="row__del" onClick={remove} title={t.deleteTitle}>
           <Trash2 className="row-ico" aria-hidden="true" />
         </button>
       </div>

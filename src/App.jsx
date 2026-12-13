@@ -1,139 +1,38 @@
 import { useEffect, useState } from 'react'
-import { listLinks, createLink, linkStats, deleteLink, logout as apiLogout, me, token } from './api'
+import {
+  listLinks,
+  createLink,
+  linkStats,
+  deleteLink,
+  logout,
+  me,
+  getToken,
+  clearToken,
+} from './api'
+import { STRINGS } from './strings'
 import Auth from './components/Auth'
 import CreateForm from './components/CreateForm'
 import LinkRow from './components/LinkRow'
 import Stats from './components/Stats'
 
-const STRINGS = {
-  en: {
-    tagline: 'Shorten a URL, then watch the clicks roll in.',
-    yourLinks: 'Your links',
-    noLinks: 'No links yet. Shorten one above.',
-    pickLink: 'Pick a link to see its analytics.',
-    footer: 'Laravel API + React | short links resolve on the API host',
-    apiError: "Can't reach the API. Is the Laravel server running?",
-    shorten: 'Shorten',
-    shortening: 'Shortening...',
-    urlPlaceholder: 'https://your-long-url.com/goes/here',
-    slugHint: 'optional custom slug',
-    slugPlaceholder: 'my-link',
-    copy: 'copy',
-    copied: 'copied',
-    clicks: 'clicks',
-    deleteTitle: 'Delete',
-    loadingStats: 'Loading stats...',
-    totalClicks: 'total clicks',
-    last30: 'Clicks | last 30 days',
-    topReferrers: 'Top referrers',
-    recentClicks: 'Recent clicks',
-    nothingYet: 'Nothing yet.',
-    noClicks30: 'No clicks in the last 30 days yet.',
-    justNow: 'just now',
-    minAgo: 'm ago',
-    hourAgo: 'h ago',
-    dayAgo: 'd ago',
-    authTag: 'Log in to shorten links and see your click analytics.',
-    logIn: 'Log in',
-    signUp: 'Sign up',
-    namePlaceholder: 'Your name',
-    emailPlaceholder: 'Email',
-    passwordPlaceholder: 'Password',
-    pleaseWait: 'Please wait...',
-    createAccount: 'Create account',
-    logOut: 'Log out',
-    booting: 'Loading...',
-  },
-  de: {
-    tagline: 'URL kürzen und zusehen, wie die Klicks reinkommen.',
-    yourLinks: 'Deine Links',
-    noLinks: 'Noch keine Links. Kürze oben einen.',
-    pickLink: 'Wähle einen Link, um seine Statistiken zu sehen.',
-    footer: 'Laravel-API + React | Kurzlinks laufen über den API-Host',
-    apiError: 'API nicht erreichbar. Läuft der Laravel-Server?',
-    shorten: 'Kürzen',
-    shortening: 'Kürze...',
-    urlPlaceholder: 'https://deine-lange-url.com/geht/hier',
-    slugHint: 'optionaler eigener Slug',
-    slugPlaceholder: 'mein-link',
-    copy: 'kopieren',
-    copied: 'kopiert',
-    clicks: 'Klicks',
-    deleteTitle: 'Löschen',
-    loadingStats: 'Lade Statistiken...',
-    totalClicks: 'Klicks gesamt',
-    last30: 'Klicks | letzte 30 Tage',
-    topReferrers: 'Top-Referrer',
-    recentClicks: 'Letzte Klicks',
-    nothingYet: 'Noch nichts.',
-    noClicks30: 'Noch keine Klicks in den letzten 30 Tagen.',
-    justNow: 'gerade eben',
-    minAgo: ' min',
-    hourAgo: ' h',
-    dayAgo: ' T',
-    authTag: 'Melde dich an, um Links zu kürzen und deine Klick-Statistiken zu sehen.',
-    logIn: 'Anmelden',
-    signUp: 'Registrieren',
-    namePlaceholder: 'Dein Name',
-    emailPlaceholder: 'E-Mail',
-    passwordPlaceholder: 'Passwort',
-    pleaseWait: 'Einen Moment...',
-    createAccount: 'Konto erstellen',
-    logOut: 'Abmelden',
-    booting: 'Lädt...',
-  },
-  sl: {
-    tagline: 'Skrajšajte URL in glejte, kako se nabirajo kliki.',
-    yourLinks: 'Vaše povezave',
-    noLinks: 'Še ni povezav. Zgoraj skrajšajte eno.',
-    pickLink: 'Izberite povezavo za prikaz statistike.',
-    footer: 'Laravel API + React | kratke povezave se preusmerijo na gostitelju API',
-    apiError: 'API ni dosegljiv. Ali strežnik Laravel teče?',
-    shorten: 'Skrajšaj',
-    shortening: 'Krajšanje...',
-    urlPlaceholder: 'https://vasa-dolga-povezava.si/gre/sem',
-    slugHint: 'neobvezna oznaka po meri',
-    slugPlaceholder: 'moja-povezava',
-    copy: 'kopiraj',
-    copied: 'kopirano',
-    clicks: 'klikov',
-    deleteTitle: 'Izbriši',
-    loadingStats: 'Nalaganje statistike...',
-    totalClicks: 'skupno klikov',
-    last30: 'Kliki | zadnjih 30 dni',
-    topReferrers: 'Glavni viri',
-    recentClicks: 'Nedavni kliki',
-    nothingYet: 'Še nič.',
-    noClicks30: 'V zadnjih 30 dneh še ni klikov.',
-    justNow: 'pravkar',
-    minAgo: ' min',
-    hourAgo: ' h',
-    dayAgo: ' d',
-    authTag: 'Prijavite se za krajšanje povezav in ogled statistike klikov.',
-    logIn: 'Prijava',
-    signUp: 'Registracija',
-    namePlaceholder: 'Vaše ime',
-    emailPlaceholder: 'E-pošta',
-    passwordPlaceholder: 'Geslo',
-    pleaseWait: 'Trenutek...',
-    createAccount: 'Ustvari račun',
-    logOut: 'Odjava',
-    booting: 'Nalaganje...',
-  },
-}
+const LANGS = ['en', 'de', 'sl']
+const LANG_KEY = 'linkshort:lang'
 
 function loadLang() {
+  let saved = null
   try {
-    const v = window.localStorage.getItem('linkshort:lang'); return v === 'de' || v === 'sl' ? v : 'en'
+    saved = localStorage.getItem(LANG_KEY)
   } catch {
-    return 'en'
+    return 'en' //storage can be blocked (private mode), english is the default anyway
   }
+  if (LANGS.includes(saved)) return saved
+  return 'en'
 }
 
 export default function App() {
   const [lang, setLang] = useState(loadLang)
   const [user, setUser] = useState(null)
-  const [booting, setBooting] = useState(true)
+  const [booting, setBooting] = useState(() => getToken() !== null) //only wait for /api/me if there is a saved token
   const [links, setLinks] = useState([])
   const [selected, setSelected] = useState(null)
   const [stats, setStats] = useState(null)
@@ -142,117 +41,99 @@ export default function App() {
 
   const t = STRINGS[lang]
 
+  //saved token from last time: ask the api who it belongs to
+  useEffect(() => {
+    if (!getToken()) return
+    me()
+      .then(setUser)
+      .catch(clearToken) //token is no longer valid, back to the login screen
+      .finally(() => setBooting(false))
+  }, [])
+
+  //load the links every time someone logs in (also after the boot above)
+  useEffect(() => {
+    if (!user) return
+    listLinks()
+      .then((list) => {
+        setLinks(list)
+        setError('')
+      })
+      .catch((err) => setError(err.message))
+  }, [user])
+
   function switchLang(next) {
     setLang(next)
     document.documentElement.lang = next
     try {
-      window.localStorage.setItem('linkshort:lang', next)
+      localStorage.setItem(LANG_KEY, next)
     } catch {
-      /* storage unavailable */
+      //can't save it, the switch still works until a refresh
     }
   }
-
-  async function refresh() {
-    try {
-      setLinks(await listLinks())
-      setError('')
-    } catch (err) {
-      setError(`${t.apiError} (${err.message})`)
-    }
-  }
-
-  useEffect(() => {
-    if (!token.get()) {
-      setBooting(false)
-      return
-    }
-    me()
-      .then(setUser)
-      .catch(() => token.clear())
-      .finally(() => setBooting(false))
-  }, [])
-
-  useEffect(() => {
-    if (user) refresh()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user])
 
   async function handleLogout() {
     try {
-      await apiLogout()
+      await logout()
     } catch {
-      /* ignore, we're clearing the token either way */
+      //doesn't matter, the token is cleared either way
     }
-    token.clear()
+    clearToken()
     setUser(null)
     setLinks([])
     setSelected(null)
     setStats(null)
   }
 
-  async function handleCreate(url, slug) {
-    const created = await createLink(url, slug)
-    await refresh()
-    selectLink(created.slug)
-  }
-
   async function selectLink(slug) {
     setSelected(slug)
-    setStatsLoading(true)
     setStats(null)
+    setStatsLoading(true)
     try {
       setStats(await linkStats(slug))
     } catch {
       setStats(null)
-    } finally {
-      setStatsLoading(false)
     }
+    setStatsLoading(false)
+  }
+
+  async function handleCreate(url, slug) {
+    const created = await createLink(url, slug)
+    setLinks([created, ...links]) //newest first, same order the api uses
+    selectLink(created.slug)
   }
 
   async function handleDelete(slug) {
     await deleteLink(slug)
+    setLinks(links.filter((link) => link.slug !== slug))
     if (selected === slug) {
       setSelected(null)
       setStats(null)
     }
-    refresh()
   }
 
+  const langButtons = []
+  for (const code of LANGS) {
+    let className = 'langToggle__btn'
+    if (code === lang) className += ' langToggle__btn--on'
+    langButtons.push(
+      <button key={code} type="button" className={className} onClick={() => switchLang(code)}>
+        {code.toUpperCase()}
+      </button>,
+    )
+  }
   const langToggle = (
     <div className="langToggle" role="group" aria-label="Language">
-      <button
-        type="button"
-        className={lang === 'en' ? 'langToggle__btn langToggle__btn--on' : 'langToggle__btn'}
-        onClick={() => switchLang('en')}
-      >
-        EN
-      </button>
-      <button
-        type="button"
-        className={lang === 'de' ? 'langToggle__btn langToggle__btn--on' : 'langToggle__btn'}
-        onClick={() => switchLang('de')}
-      >
-        DE
-      </button>
-      <button
-        type="button"
-        className={lang === 'sl' ? 'langToggle__btn langToggle__btn--on' : 'langToggle__btn'}
-        onClick={() => switchLang('sl')}
-      >
-        SL
-      </button>
+      {langButtons}
     </div>
   )
 
-  if (booting) {
-    return <div className="boot">{t.booting}</div>
-  }
+  if (booting) return <div className="boot">{t.booting}</div>
 
   if (!user) {
     return (
       <div className="app app--auth">
         <div className="mastheadTop mastheadTop--auth">{langToggle}</div>
-        <Auth onAuthed={setUser} t={t} />
+        <Auth onLogin={setUser} t={t} />
       </div>
     )
   }
@@ -276,14 +157,16 @@ export default function App() {
 
       <CreateForm onCreate={handleCreate} t={t} />
 
-      {error && <div className="banner banner--error">{error}</div>}
+      {error && (
+        <div className="banner banner--error">
+          {t.apiError} ({error})
+        </div>
+      )}
 
       <div className="layout">
         <section className="list">
           <div className="list__head">{t.yourLinks}</div>
-          {links.length === 0 && !error && (
-            <div className="list__empty">{t.noLinks}</div>
-          )}
+          {links.length === 0 && !error && <div className="list__empty">{t.noLinks}</div>}
           {links.map((link) => (
             <LinkRow
               key={link.slug}
@@ -292,23 +175,24 @@ export default function App() {
               onSelect={selectLink}
               onDelete={handleDelete}
               t={t}
-              lang={lang}
             />
           ))}
         </section>
 
         <section className="panel">
-          {selected ? (
-            <Stats data={stats} loading={statsLoading} t={t} />
-          ) : (
-            <div className="panel__empty">{t.pickLink}</div>
-          )}
+          {selected && <Stats data={stats} loading={statsLoading} t={t} />}
+          {!selected && <div className="panel__empty">{t.pickLink}</div>}
         </section>
       </div>
 
       <footer className="footer">
         <span>{t.footer}</span>
-        <span className="footer__rights">© 2026 David Jelen | <a href="https://github.com/jelenProgramming" target="_blank" rel="noopener noreferrer">jelenProgramming</a></span>
+        <span className="footer__rights">
+          © 2026 David Jelen |{' '}
+          <a href="https://github.com/jelenProgramming" target="_blank" rel="noopener noreferrer">
+            jelenProgramming
+          </a>
+        </span>
       </footer>
     </div>
   )

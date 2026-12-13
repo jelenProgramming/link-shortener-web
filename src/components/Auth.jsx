@@ -1,30 +1,38 @@
 import { useState } from 'react'
-import { login, register, token } from '../api'
+import { login, register, saveToken } from '../api'
 
-export default function Auth({ onAuthed, t }) {
-  const [mode, setMode] = useState('login')
-  const [form, setForm] = useState({ name: '', email: '', password: '' })
+export default function Auth({ onLogin, t }) {
+  const [mode, setMode] = useState('login') //'login' or 'register', same form for both
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-
-  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
 
   async function submit(e) {
     e.preventDefault()
     setBusy(true)
     setError('')
     try {
-      const fn = mode === 'login' ? login : register
-      const payload = mode === 'login' ? { email: form.email, password: form.password } : form
-      const res = await fn(payload)
-      token.set(res.token)
-      onAuthed(res.user)
+      let res
+      if (mode === 'login') res = await login(email, password)
+      else res = await register(name, email, password)
+      saveToken(res.token)
+      onLogin(res.user)
     } catch (err) {
       setError(err.message)
-    } finally {
-      setBusy(false)
     }
+    setBusy(false)
   }
+
+  let buttonText = t.logIn
+  if (mode === 'register') buttonText = t.createAccount
+  if (busy) buttonText = t.pleaseWait
+
+  let loginTab = 'auth__switchBtn'
+  let registerTab = 'auth__switchBtn'
+  if (mode === 'login') loginTab += ' auth__switchBtn--on'
+  else registerTab += ' auth__switchBtn--on'
 
   return (
     <div className="auth">
@@ -32,42 +40,39 @@ export default function Auth({ onAuthed, t }) {
         <div className="auth__brand">Shortify</div>
         <p className="auth__tag">{t.authTag}</p>
         <div className="auth__switch">
-          <button
-            type="button"
-            className={mode === 'login' ? 'auth__switchBtn auth__switchBtn--on' : 'auth__switchBtn'}
-            onClick={() => setMode('login')}
-          >
+          <button type="button" className={loginTab} onClick={() => setMode('login')}>
             {t.logIn}
           </button>
-          <button
-            type="button"
-            className={mode === 'register' ? 'auth__switchBtn auth__switchBtn--on' : 'auth__switchBtn'}
-            onClick={() => setMode('register')}
-          >
+          <button type="button" className={registerTab} onClick={() => setMode('register')}>
             {t.signUp}
           </button>
         </div>
         <form onSubmit={submit}>
           {mode === 'register' && (
-            <input className="auth__field" placeholder={t.namePlaceholder} value={form.name} onChange={set('name')} />
+            <input
+              className="auth__field"
+              placeholder={t.namePlaceholder}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           )}
           <input
             className="auth__field"
             type="email"
             placeholder={t.emailPlaceholder}
-            value={form.email}
-            onChange={set('email')}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
           />
           <input
             className="auth__field"
             type="password"
             placeholder={t.passwordPlaceholder}
-            value={form.password}
-            onChange={set('password')}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
           />
           {error && <div className="auth__error">{error}</div>}
           <button className="auth__btn" type="submit" disabled={busy}>
-            {busy ? t.pleaseWait : mode === 'login' ? t.logIn : t.createAccount}
+            {buttonText}
           </button>
         </form>
       </div>

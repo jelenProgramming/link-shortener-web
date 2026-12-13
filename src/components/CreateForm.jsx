@@ -9,7 +9,7 @@ export default function CreateForm({ onCreate, t }) {
 
   async function submit(e) {
     e.preventDefault()
-    if (!url.trim()) return
+    if (url.trim() === '') return
     setBusy(true)
     setError('')
     try {
@@ -17,10 +17,9 @@ export default function CreateForm({ onCreate, t }) {
       setUrl('')
       setSlug('')
     } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
+      setError(err.message) //e.g. "The slug has already been taken."
     }
+    setBusy(false)
   }
 
   return (
@@ -34,7 +33,9 @@ export default function CreateForm({ onCreate, t }) {
           spellCheck={false}
         />
         <button className="create__btn" type="submit" disabled={busy}>
-          {busy ? t.shortening : <><Scissors className="btn-ico" aria-hidden="true" /> {t.shorten}</>}
+          {busy && t.shortening}
+          {!busy && <Scissors className="btn-ico" aria-hidden="true" />}
+          {!busy && ' ' + t.shorten}
         </button>
       </div>
       <div className="create__row create__row--slug">
