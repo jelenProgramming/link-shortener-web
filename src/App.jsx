@@ -217,7 +217,11 @@ export default function App() {
   }
 
   async function handleDelete(slug) {
-    await deleteLink(slug)
+    try {
+      await deleteLink(slug)
+    } catch (err) {
+      return setError(err.message)
+    }
     if (selected === slug) {
       setSelected(null)
       setStats(null)
