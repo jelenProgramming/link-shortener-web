@@ -126,7 +126,8 @@ const STRINGS = {
 
 function loadLang() {
   try {
-    const v = window.localStorage.getItem('linkshort:lang'); return v === 'de' || v === 'sl' ? v : 'en'
+    const saved = window.localStorage.getItem('linkshort:lang')
+    return Object.hasOwn(STRINGS, saved) ? saved : 'en'
   } catch {
     return 'en'
   }
@@ -145,9 +146,12 @@ export default function App() {
 
   const t = STRINGS[lang]
 
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
+
   function switchLang(next) {
     setLang(next)
-    document.documentElement.lang = next
     try {
       window.localStorage.setItem('linkshort:lang', next)
     } catch {
