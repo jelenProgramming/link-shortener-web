@@ -90,6 +90,7 @@ body {
 .create__row { display: flex; gap: 10px; }
 .create__url {
   flex: 1;
+  min-width: 0; /* inputs have a default width, without this they push the card wider than a phone */
   border: 1px solid var(--border);
   border-radius: 0;
   background: var(--bg);
@@ -118,6 +119,7 @@ body {
 .create__slughint { font-family: var(--mono); font-size: 12px; color: var(--subtle); white-space: nowrap; }
 .create__slug {
   flex: 1;
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: 0;
   background: var(--bg);
