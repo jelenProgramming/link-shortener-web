@@ -26,9 +26,6 @@ export default defineConfig([
       // component reads as unused. Components are capitalised, so exempting
       // capitalised names is the fix that does not need eslint-plugin-react.
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^_' }],
-      // v7 rule. It fires on the boot/session effects, where the setState call
-      // is the whole point of the effect. Worth seeing, not worth failing on.
-      'react-hooks/set-state-in-effect': 'warn',
     },
   },
 ])

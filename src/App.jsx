@@ -133,7 +133,7 @@ function loadLang() {
 export default function App() {
   const [lang, setLang] = useState(loadLang)
   const [user, setUser] = useState(null)
-  const [booting, setBooting] = useState(true)
+  const [booting, setBooting] = useState(() => token.get() !== null) //no saved token, nothing to wait for
   const [links, setLinks] = useState([])
   const [selected, setSelected] = useState(null)
   const [stats, setStats] = useState(null)
@@ -152,20 +152,18 @@ export default function App() {
     }
   }
 
-  async function refresh() {
-    try {
-      setLinks(await listLinks())
-      setError('')
-    } catch (err) {
-      setError(`${t.apiError} (${err.message})`)
-    }
+  function refresh() {
+    //promise chain, not await: setState only runs in callbacks, so the effect below is lint-clean
+    return listLinks()
+      .then((list) => {
+        setLinks(list)
+        setError('')
+      })
+      .catch((err) => setError(`${t.apiError} (${err.message})`))
   }
 
   useEffect(() => {
-    if (!token.get()) {
-      setBooting(false)
-      return
-    }
+    if (!token.get()) return
     me()
       .then(setUser)
       .catch(() => token.clear())
