@@ -6,7 +6,6 @@
   --mustard: #D9A404;
 
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace; /* only for slugs and urls, they are typed and copied as code */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -29,7 +28,7 @@ h3, h4, p, ul { margin: 0; padding: 0; }
 /* shorten: a full-width mustard band, the action of the app */
 .create { margin: 2rem -4rem 3rem; padding: 2rem 4rem; background: var(--mustard); }
 .create__row { display: flex; gap: 0.75rem; max-width: 60rem; }
-.create__url, .create__slug, .auth__field { min-width: 0; border: none; border-radius: 0; background: var(--paper); color: var(--ink); padding: 0.75rem; font-family: var(--mono); outline: none; }
+.create__url, .create__slug, .auth__field { min-width: 0; border: none; border-radius: 0; background: var(--paper); color: var(--ink); padding: 0.75rem; outline: none; }
 .create__url { flex: 1; font-size: 1.25rem; } /* inputs have a default width, min-width 0 keeps them from pushing past a phone */
 .create__url:focus, .create__slug:focus, .auth__field:focus { outline: 2px solid var(--ink); }
 .create__btn { border: none; border-radius: 0; background: var(--ink); color: var(--paper); font-weight: 700; padding: 0 2rem; cursor: pointer; }
@@ -49,9 +48,9 @@ h3, h4, p, ul { margin: 0; padding: 0; }
 .row--active { background: var(--plum); color: var(--paper); margin-left: -1rem; padding-left: 1rem; }
 .row__main { min-width: 0; }
 .row__short { display: flex; align-items: baseline; gap: 0.75rem; }
-.row__slug { font-family: var(--mono); font-weight: 700; color: var(--plum); }
+.row__slug { font-weight: 700; color: var(--plum); }
 .row--active .row__slug { color: inherit; }
-.row__orig { font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row__orig { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row__side { display: flex; flex-direction: column; align-items: flex-end; }
 .row__clicks b { color: var(--plum); }
 .row--active .row__clicks b { color: inherit; }
@@ -65,7 +64,7 @@ h3, h4, p, ul { margin: 0; padding: 0; }
 .stats { background: var(--plum); color: var(--paper); padding: 2rem; }
 .stats--loading { min-height: 20rem; }
 .stats__head { margin-bottom: 2rem; }
-.stats__title { font-family: var(--mono); font-weight: 400; word-break: break-all; }
+.stats__title { font-weight: 400; word-break: break-all; }
 .stats__total { font-size: 2.25rem; font-weight: 700; line-height: 1.2; }
 .stats__section { margin-bottom: 2rem; }
 .stats__label { display: block; font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
@@ -90,7 +89,7 @@ h3, h4, p, ul { margin: 0; padding: 0; }
 .auth__switch { display: flex; gap: 1.5rem; margin-bottom: 1.5rem; }
 .auth__switchBtn { border: none; background: none; padding: 0 0 0.25rem; cursor: pointer; font-weight: 700; border-bottom: 2px solid transparent; }
 .auth__switchBtn--on { border-bottom-color: var(--ink); }
-.auth__field { display: block; width: 100%; margin-bottom: 0.75rem; font-family: var(--sans); }
+.auth__field { display: block; width: 100%; margin-bottom: 0.75rem; }
 .auth__error { font-weight: 700; margin-bottom: 0.75rem; }
 .auth__btn { border: none; background: var(--ink); color: var(--paper); font-weight: 700; padding: 0.75rem 1.5rem; cursor: pointer; }
 .auth__btn:disabled { opacity: 0.6; }
