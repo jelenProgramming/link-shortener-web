@@ -26,6 +26,7 @@ domain, so keep the default port.
 
 ```bash
 npm run lint
+npm test                # node --test, chartDays and timeAgo
 npm run build           # output in dist/
 ```
 
@@ -34,6 +35,8 @@ npm run build           # output in dist/
 ```
 src/api.js              every API call + the token in localStorage
 src/App.jsx             texts in en / de / sl, login state, the link list and the selected link
+src/chartDays.js        clicks per day for the chart, empty days filled with 0
+src/timeAgo.js          "5m ago" in all three languages
 src/components/
   Auth.jsx              login / sign up form
   CreateForm.jsx        the "shorten" form
