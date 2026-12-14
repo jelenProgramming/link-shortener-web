@@ -211,6 +211,7 @@ body {
   border-radius: 0;
 }
 .row__del:hover { color: var(--err); }
+.row__del--confirm { color: var(--err); font-size: 12px; font-weight: 700; }
 
 /* Stats panel */
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 0; padding: 20px; min-height: 200px; }
