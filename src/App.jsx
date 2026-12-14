@@ -327,7 +327,6 @@ export default function App() {
               link={link}
               active={selected === link.slug}
               onSelect={selectLink}
-              onDelete={handleDelete}
               t={t}
               lang={lang}
             />
@@ -336,7 +335,7 @@ export default function App() {
 
         <section className="panel">
           {selected ? (
-            <Stats data={stats} loading={statsLoading} onRetarget={handleRetarget} t={t} lang={lang} />
+            <Stats data={stats} loading={statsLoading} onRetarget={handleRetarget} onDelete={handleDelete} t={t} lang={lang} />
           ) : (
             <div className="panel__empty">{t.pickLink}</div>
           )}

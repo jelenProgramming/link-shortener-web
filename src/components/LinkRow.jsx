@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { timeAgo } from '../timeAgo'
 
-export default function LinkRow({ link, active, onSelect, onDelete, t, lang }) {
+export default function LinkRow({ link, active, onSelect, t, lang }) {
   const [copied, setCopied] = useState(false)
-  const [confirming, setConfirming] = useState(false) //deleting also drops every click, so it takes two clicks
 
   function copy(e) {
     e.stopPropagation()
@@ -11,12 +10,6 @@ export default function LinkRow({ link, active, onSelect, onDelete, t, lang }) {
       setCopied(true)
       setTimeout(() => setCopied(false), 1400)
     })
-  }
-
-  function remove(e) {
-    e.stopPropagation()
-    if (!confirming) return setConfirming(true)
-    onDelete(link.slug)
   }
 
   return (
@@ -35,13 +28,6 @@ export default function LinkRow({ link, active, onSelect, onDelete, t, lang }) {
           <b>{link.clicks}</b> {t.clicks}
         </div>
         <div className="row__time">{timeAgo(link.created_at, t, lang)}</div>
-        <button
-          className={`row__del ${confirming ? 'row__del--confirm' : ''}`}
-          onClick={remove}
-          onBlur={() => setConfirming(false)}
-        >
-          {confirming ? t.deleteConfirm : t.deleteTitle}
-        </button>
       </div>
     </div>
   )

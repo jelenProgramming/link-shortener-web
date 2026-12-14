@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { fill_missing_days } from '../chartDays'
+import { timeAgo } from '../timeAgo'
 
 function ClicksChart({ data, t }) {
   if (!data.length) return <p className="stats__empty">{t.noClicks30}</p>
@@ -49,7 +50,16 @@ function Target({ link, onRetarget, t }) { //the slug stays, so links already sh
   )
 }
 
-export default function Stats({ data, loading, onRetarget, t, lang }) {
+function DeleteLink({ slug, onDelete, t }) { //lives here, not on every row, so it can't be hit while scrolling the list
+  const [confirming, setConfirming] = useState(false)
+  return (
+    <button type="button" className={`stats__del ${confirming ? 'stats__del--confirm' : ''}`} onClick={() => confirming ? onDelete(slug) : setConfirming(true)} onBlur={() => setConfirming(false)}>
+      {confirming ? t.deleteConfirm : t.deleteTitle}
+    </button>
+  )
+}
+
+export default function Stats({ data, loading, onRetarget, onDelete, t, lang }) {
   if (loading) return <div className="stats stats--loading">{t.loadingStats}</div>
   if (!data) return null
 
@@ -94,7 +104,7 @@ export default function Stats({ data, loading, onRetarget, t, lang }) {
               {stats.recent.map((r, i) => (
                 <li key={i}>
                   <span className="reflist__name">{r.referer}</span>
-                  <span className="reflist__count">{new Date(r.at).toLocaleString(lang)}</span>
+                  <span className="reflist__count">{timeAgo(r.at, t, lang)}</span>
                 </li>
               ))}
             </ul>
@@ -103,6 +113,7 @@ export default function Stats({ data, loading, onRetarget, t, lang }) {
           )}
         </div>
       </div>
+      <DeleteLink key={data.link.slug} slug={data.link.slug} onDelete={onDelete} t={t} />
     </div>
   )
 }
