@@ -7,7 +7,6 @@ import Stats from './components/Stats'
 
 const STRINGS = {
   en: {
-    tagline: 'Shorten a URL, then watch the clicks roll in.',
     yourLinks: 'Your links',
     sortNewest: 'newest',
     sortClicks: 'most clicked',
@@ -29,7 +28,7 @@ const STRINGS = {
     save: 'Save',
     loadingStats: 'Loading stats...',
     totalClicks: 'total clicks',
-    last30: 'Clicks | last 30 days',
+    last30: 'Clicks per day, last 30 days',
     topReferrers: 'Top referrers',
     recentClicks: 'Recent clicks',
     nothingYet: 'Nothing yet.',
@@ -50,7 +49,6 @@ const STRINGS = {
     booting: 'Loading...',
   },
   de: {
-    tagline: 'URL kürzen und zusehen, wie die Klicks reinkommen.',
     yourLinks: 'Deine Links',
     sortNewest: 'neueste',
     sortClicks: 'meiste Klicks',
@@ -72,7 +70,7 @@ const STRINGS = {
     save: 'Speichern',
     loadingStats: 'Lade Statistiken...',
     totalClicks: 'Klicks gesamt',
-    last30: 'Klicks | letzte 30 Tage',
+    last30: 'Klicks pro Tag, letzte 30 Tage',
     topReferrers: 'Top-Referrer',
     recentClicks: 'Letzte Klicks',
     nothingYet: 'Noch nichts.',
@@ -94,7 +92,6 @@ const STRINGS = {
     booting: 'Lädt...',
   },
   sl: {
-    tagline: 'Skrajšajte URL in glejte, kako se nabirajo kliki.',
     yourLinks: 'Vaše povezave',
     sortNewest: 'najnovejše',
     sortClicks: 'največ klikov',
@@ -116,7 +113,7 @@ const STRINGS = {
     save: 'Shrani',
     loadingStats: 'Nalaganje statistike...',
     totalClicks: 'skupno klikov',
-    last30: 'Kliki | zadnjih 30 dni',
+    last30: 'Kliki na dan, zadnjih 30 dni',
     topReferrers: 'Glavni viri',
     recentClicks: 'Nedavni kliki',
     nothingYet: 'Še nič.',
@@ -307,7 +304,6 @@ export default function App() {
             </button>
           </div>
         </div>
-        <p className="tagline">{t.tagline}</p>
       </header>
 
       <CreateForm onCreate={handleCreate} t={t} />

@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
-import { BarChart3, Globe, Clock3, MousePointerClick } from 'lucide-react'
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { fill_missing_days } from '../chartDays'
 
 function ClicksChart({ data, t }) {
@@ -9,17 +8,13 @@ function ClicksChart({ data, t }) {
   return (
     <div className="chartwrap">
       <ResponsiveContainer width="100%" height={180}>
-        <AreaChart data={rows} margin={{ top: 6, right: 6, bottom: 0, left: -18 }}>
-          <CartesianGrid stroke="#26304a" strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey="label" stroke="#6b7896" fontSize={12} tickLine={false} axisLine={false} />
-          <YAxis stroke="#6b7896" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} width={34} />
-          <Tooltip
-            cursor={{ stroke: '#3b4666' }}
-            contentStyle={{ background: '#131c2e', border: '1px solid #26304a', borderRadius: 0, color: '#e8edf7', fontSize: 12 }}
-            labelStyle={{ color: '#9aa6c0' }}
-          />
-          <Area type="linear" dataKey="count" stroke="#34d399" strokeWidth={2} fill="#34d399" fillOpacity={0.12} />
-        </AreaChart>
+        <BarChart data={rows} margin={{ top: 6, right: 0, bottom: 0, left: 0 }}>
+          {/* currentColor, so the chart takes the panel's text colour and needs no hex of its own */}
+          <XAxis dataKey="label" stroke="currentColor" tick={{ fill: 'currentColor' }} tickLine={false} interval={6} />
+          <YAxis stroke="currentColor" tick={{ fill: 'currentColor' }} tickLine={false} axisLine={false} allowDecimals={false} width={28} />
+          <Tooltip cursor={false} contentStyle={{ background: 'var(--paper)', border: 'none', borderRadius: 0, color: 'var(--ink)' }} />
+          <Bar dataKey="count" name={t.clicks} fill="currentColor" isAnimationActive={false} />
+        </BarChart>
       </ResponsiveContainer>
     </div>
   )
@@ -64,21 +59,20 @@ export default function Stats({ data, loading, onRetarget, t, lang }) {
       <div className="stats__head">
         <h3 className="stats__title">{data.link.short_url.replace(/^https?:\/\//, '')}</h3>
         <div className="stats__total">
-          <MousePointerClick className="sec-ico" aria-hidden="true" />
-          <span className="stats__totalnum">{stats.total}</span> {t.totalClicks}
+          {stats.total} {t.totalClicks}
         </div>
       </div>
 
       <Target key={data.link.slug} link={data.link} onRetarget={onRetarget} t={t} />
 
       <div className="stats__section">
-        <div className="stats__label"><BarChart3 className="sec-ico" aria-hidden="true" /> {t.last30}</div>
+        <h4 className="stats__label">{t.last30}</h4>
         <ClicksChart data={stats.by_day} t={t} />
       </div>
 
       <div className="stats__cols">
         <div className="stats__section">
-          <div className="stats__label"><Globe className="sec-ico" aria-hidden="true" /> {t.topReferrers}</div>
+          <h4 className="stats__label">{t.topReferrers}</h4>
           {stats.top_referers.length ? (
             <ul className="reflist">
               {stats.top_referers.map((r, i) => (
@@ -94,7 +88,7 @@ export default function Stats({ data, loading, onRetarget, t, lang }) {
         </div>
 
         <div className="stats__section">
-          <div className="stats__label"><Clock3 className="sec-ico" aria-hidden="true" /> {t.recentClicks}</div>
+          <h4 className="stats__label">{t.recentClicks}</h4>
           {stats.recent.length ? (
             <ul className="reflist">
               {stats.recent.map((r, i) => (
