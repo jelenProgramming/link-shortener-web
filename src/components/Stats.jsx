@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 import { BarChart3, Globe, Clock3, MousePointerClick } from 'lucide-react'
 import { fill_missing_days } from '../chartDays'
@@ -24,7 +25,36 @@ function ClicksChart({ data, t }) {
   )
 }
 
-export default function Stats({ data, loading, t, lang }) {
+function Target({ link, onRetarget, t }) { //the slug stays, so links already shared start pointing somewhere new
+  const [url, setUrl] = useState(link.original_url)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit(e) {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      await onRetarget(link.slug, url)
+    } catch (err) {
+      setError(err.message)
+    }
+    setBusy(false)
+  }
+
+  return (
+    <form className="stats__section" onSubmit={submit}>
+      <label className="stats__label" htmlFor="target">{t.pointsTo}</label>
+      <div className="create__row">
+        <input id="target" className="create__url" type="url" required value={url} onChange={(e) => setUrl(e.target.value)} />
+        <button className="create__btn" type="submit" disabled={busy || url === link.original_url}>{t.save}</button>
+      </div>
+      {error && <div className="create__error">{error}</div>}
+    </form>
+  )
+}
+
+export default function Stats({ data, loading, onRetarget, t, lang }) {
   if (loading) return <div className="stats stats--loading">{t.loadingStats}</div>
   if (!data) return null
 
@@ -38,6 +68,8 @@ export default function Stats({ data, loading, t, lang }) {
           <span className="stats__totalnum">{stats.total}</span> {t.totalClicks}
         </div>
       </div>
+
+      <Target key={data.link.slug} link={data.link} onRetarget={onRetarget} t={t} />
 
       <div className="stats__section">
         <div className="stats__label"><BarChart3 className="sec-ico" aria-hidden="true" /> {t.last30}</div>

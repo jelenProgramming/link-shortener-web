@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { listLinks, createLink, linkStats, deleteLink, logout as apiLogout, me, token } from './api'
+import { listLinks, createLink, linkStats, deleteLink, retargetLink, logout as apiLogout, me, token } from './api'
 import Auth from './components/Auth'
 import CreateForm from './components/CreateForm'
 import LinkRow from './components/LinkRow'
@@ -25,6 +25,8 @@ const STRINGS = {
     clicks: 'clicks',
     deleteTitle: 'Delete',
     deleteConfirm: 'delete?',
+    pointsTo: 'Points to',
+    save: 'Save',
     loadingStats: 'Loading stats...',
     totalClicks: 'total clicks',
     last30: 'Clicks | last 30 days',
@@ -66,6 +68,8 @@ const STRINGS = {
     clicks: 'Klicks',
     deleteTitle: 'Löschen',
     deleteConfirm: 'löschen?',
+    pointsTo: 'Zeigt auf',
+    save: 'Speichern',
     loadingStats: 'Lade Statistiken...',
     totalClicks: 'Klicks gesamt',
     last30: 'Klicks | letzte 30 Tage',
@@ -108,6 +112,8 @@ const STRINGS = {
     clicks: 'klikov',
     deleteTitle: 'Izbriši',
     deleteConfirm: 'izbrišem?',
+    pointsTo: 'Kaže na',
+    save: 'Shrani',
     loadingStats: 'Nalaganje statistike...',
     totalClicks: 'skupno klikov',
     last30: 'Kliki | zadnjih 30 dni',
@@ -240,6 +246,12 @@ export default function App() {
     setStatsLoading(false)
   }
 
+  async function handleRetarget(slug, url) { //errors go back to the form, it shows them next to the input
+    const link = await retargetLink(slug, url)
+    setStats((current) => current && current.link.slug === slug ? { ...current, link } : current)
+    refresh()
+  }
+
   async function handleDelete(slug) {
     try {
       await deleteLink(slug)
@@ -328,7 +340,7 @@ export default function App() {
 
         <section className="panel">
           {selected ? (
-            <Stats data={stats} loading={statsLoading} t={t} lang={lang} />
+            <Stats data={stats} loading={statsLoading} onRetarget={handleRetarget} t={t} lang={lang} />
           ) : (
             <div className="panel__empty">{t.pickLink}</div>
           )}

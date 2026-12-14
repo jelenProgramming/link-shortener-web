@@ -37,3 +37,5 @@ export const createLink = (url, slug) =>
   req('/api/links', { method: 'POST', body: JSON.stringify({ url, slug: slug || null }) })
 export const linkStats = (slug) => req(`/api/links/${slug}`)
 export const deleteLink = (slug) => req(`/api/links/${slug}`, { method: 'DELETE' })
+export const retargetLink = (slug, url) =>
+  req(`/api/links/${slug}`, { method: 'PATCH', body: JSON.stringify({ url }) })
