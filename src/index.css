@@ -149,6 +149,9 @@ body {
   color: var(--subtle);
   padding: 14px 0 8px;
 }
+.list__head { display: flex; justify-content: space-between; align-items: baseline; }
+.list__sort { border: none; background: transparent; color: var(--accent); font: inherit; cursor: pointer; padding: 0; }
+.list__sort:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .list__empty { padding: 28px 0; color: var(--muted); font-size: 14px; text-align: center; }
 
 .row {

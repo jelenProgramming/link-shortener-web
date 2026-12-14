@@ -9,6 +9,8 @@ const STRINGS = {
   en: {
     tagline: 'Shorten a URL, then watch the clicks roll in.',
     yourLinks: 'Your links',
+    sortNewest: 'newest',
+    sortClicks: 'most clicked',
     noLinks: 'No links yet. Shorten one above.',
     pickLink: 'Pick a link to see its analytics.',
     footer: 'Laravel API + React | short links resolve on the API host',
@@ -48,6 +50,8 @@ const STRINGS = {
   de: {
     tagline: 'URL kürzen und zusehen, wie die Klicks reinkommen.',
     yourLinks: 'Deine Links',
+    sortNewest: 'neueste',
+    sortClicks: 'meiste Klicks',
     noLinks: 'Noch keine Links. Kürze oben einen.',
     pickLink: 'Wähle einen Link, um seine Statistiken zu sehen.',
     footer: 'Laravel-API + React | Kurzlinks laufen über den API-Host',
@@ -88,6 +92,8 @@ const STRINGS = {
   sl: {
     tagline: 'Skrajšajte URL in glejte, kako se nabirajo kliki.',
     yourLinks: 'Vaše povezave',
+    sortNewest: 'najnovejše',
+    sortClicks: 'največ klikov',
     noLinks: 'Še ni povezav. Zgoraj skrajšajte eno.',
     pickLink: 'Izberite povezavo za prikaz statistike.',
     footer: 'Laravel API + React | kratke povezave se preusmerijo na gostitelju API',
@@ -145,10 +151,12 @@ export default function App() {
   const [stats, setStats] = useState(null)
   const [statsLoading, setStatsLoading] = useState(false)
   const [error, setError] = useState('')
+  const [byClicks, setByClicks] = useState(false)
   const latestSlug = useRef(null) //clicking fast, an older stats reply can land after a newer one
   const latestRefresh = useRef(0) //same for the list, two quick deletes fire two refreshes
 
   const t = STRINGS[lang]
+  const shownLinks = byClicks ? links.toSorted((a, b) => b.clicks - a.clicks) : links //api already sends newest first
 
   useEffect(() => {
     document.documentElement.lang = lang
@@ -296,11 +304,16 @@ export default function App() {
 
       <div className="layout">
         <section className="list">
-          <div className="list__head">{t.yourLinks}</div>
+          <div className="list__head">
+            {t.yourLinks}
+            <button type="button" className="list__sort" onClick={() => setByClicks(!byClicks)}>
+              {byClicks ? t.sortClicks : t.sortNewest}
+            </button>
+          </div>
           {links.length === 0 && !error && (
             <div className="list__empty">{t.noLinks}</div>
           )}
-          {links.map((link) => (
+          {shownLinks.map((link) => (
             <LinkRow
               key={link.slug}
               link={link}
