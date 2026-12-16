@@ -6,6 +6,7 @@ export default function Auth({ onAuthed, t }) {
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
 
@@ -54,17 +55,29 @@ export default function Auth({ onAuthed, t }) {
           <input
             className="auth__field"
             type="email"
+            autoComplete="email"
             placeholder={t.emailPlaceholder}
             value={form.email}
             onChange={set('email')}
           />
-          <input
-            className="auth__field"
-            type="password"
-            placeholder={t.passwordPlaceholder}
-            value={form.password}
-            onChange={set('password')}
-          />
+          <div className="auth__pw">
+            <input
+              className="auth__field"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              placeholder={t.passwordPlaceholder}
+              value={form.password}
+              onChange={set('password')}
+            />
+            <button
+              type="button"
+              className="auth__pwToggle"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? t.hidePassword : t.showPassword}
+            >
+              {showPassword ? t.hidePassword : t.showPassword}
+            </button>
+          </div>
           {error && <div className="auth__error">{error}</div>}
           <button className="auth__btn" type="submit" disabled={busy}>
             {busy ? t.pleaseWait : mode === 'login' ? t.logIn : t.createAccount}

@@ -13,7 +13,7 @@ function ClicksChart({ data, t }) {
           {/* currentColor, so the chart takes the panel's text colour and needs no hex of its own */}
           <XAxis dataKey="label" stroke="currentColor" tick={{ fill: 'currentColor' }} tickLine={false} interval={6} />
           <YAxis stroke="currentColor" tick={{ fill: 'currentColor' }} tickLine={false} axisLine={false} allowDecimals={false} width={28} />
-          <Tooltip cursor={false} contentStyle={{ background: 'var(--paper)', border: 'none', borderRadius: 0, color: 'var(--ink)' }} />
+          <Tooltip cursor={false} contentStyle={{ background: 'var(--paper)', border: '1px solid rgba(20, 28, 36, 0.16)', borderRadius: 6, color: 'var(--ink)' }} />
           <Bar dataKey="count" name={t.clicks} fill="currentColor" isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
